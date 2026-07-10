@@ -111,21 +111,22 @@ fn checkEnemyStomp(
     player: *const ecs.EntityBundle,
     enemy: *const ecs.EntityBundle,
 ) void {
+    if (isEnemyDead(world, enemy)) return;
     if (!isEnemyStomped(world, player, enemy)) return;
 
     _ = world.game.addScore(ENEMY_STOMP);
 
-    world.game.jump_intents.put(player.ent, .{ .force = JUMP_FORCE }) catch |err| {
-        std.debug.print("Entity jump intent failed {}\n", .{err});
-    };
+    if (world.ecs.health.getPtr(enemy.ent)) |enemy_health| {
+        enemy_health.* -= 1;
 
-    world.game.needs_reset.put(enemy.ent, {}) catch |err| {
-        std.debug.print("Entity reset failed {}\n", .{err});
-    };
+        world.game.jump_intents.put(player.ent, .{ .force = JUMP_FORCE }) catch |err| {
+            std.debug.print("Entity jump intent failed {}\n", .{err});
+        };
 
-    world.game.sound_intents.put(AudioTag.stomp, .{ .volume = 0.3 }) catch |err| {
-        std.debug.print("Stomp sound intent failed {}\n", .{err});
-    };
+        world.game.sound_intents.put(AudioTag.stomp, .{ .volume = 0.3 }) catch |err| {
+            std.debug.print("Stomp sound intent failed {}\n", .{err});
+        };
+    }
 }
 
 fn checkEnemyCollision(
@@ -135,6 +136,15 @@ fn checkEnemyCollision(
 ) void {
     if (!overlap(player, enemy)) return;
     if (isEnemyStomped(world, player, enemy)) return;
+    if (isEnemyDead(world, enemy)) return;
+
+    if (world.ecs.health.getPtr(enemy.ent)) |enemy_health| {
+        enemy_health.* -= 1;
+
+        world.game.sound_intents.put(AudioTag.hit, .{ .volume = 0.3 }) catch |err| {
+            std.debug.print("Hit sound intent failed {}\n", .{err});
+        };
+    }
 
     if (world.ecs.health.getPtr(player.ent)) |player_health| {
         player_health.* -= 1;
@@ -142,20 +152,6 @@ fn checkEnemyCollision(
         if (player_health.* == 0) {
             world.game.next_scene = Scene.game_over;
             return;
-        }
-    }
-
-    if (world.ecs.health.getPtr(enemy.ent)) |enemy_health| {
-        enemy_health.* -= 1;
-
-        if (enemy_health.* == 0) {
-            world.game.needs_reset.put(enemy.ent, {}) catch |err| {
-                std.debug.print("Entity reset failed {}\n", .{err});
-            };
-
-            world.game.sound_intents.put(AudioTag.hit, .{ .volume = 0.3 }) catch |err| {
-                std.debug.print("Hit sound intent failed {}\n", .{err});
-            };
         }
     }
 }
@@ -190,6 +186,17 @@ fn isEnemyStomped(
     }
 
     return false;
+}
+
+fn isEnemyDead(
+    world: *World,
+    enemy: *const ecs.EntityBundle,
+) bool {
+    if (world.ecs.health.getPtr(enemy.ent)) |enemy_health| {
+        return enemy_health.* < 1;
+    }
+
+    return true;
 }
 
 fn overlap(

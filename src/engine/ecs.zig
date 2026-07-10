@@ -46,6 +46,12 @@ pub const NeedsReset = struct {};
 
 pub const Health = i32;
 
+pub const EnemyState = enum {
+    idle,
+    running,
+    dead,
+};
+
 pub const ECS = struct {
     positions: std.AutoHashMap(Entity, Position),
     velocities: std.AutoHashMap(Entity, Velocity),
@@ -56,7 +62,7 @@ pub const ECS = struct {
     health: std.AutoHashMap(Entity, Health),
 
     players: std.AutoHashMap(Entity, void),
-    enemies: std.AutoHashMap(Entity, void),
+    enemies: std.AutoHashMap(Entity, EnemyState),
     coins: std.AutoHashMap(Entity, void),
 
     next_entity: Entity = 0,
@@ -68,7 +74,7 @@ pub const ECS = struct {
             .dimensions = std.AutoHashMap(Entity, Dimension).init(allocator),
             .animations = std.AutoHashMap(Entity, Animation).init(allocator),
             .players = std.AutoHashMap(Entity, void).init(allocator),
-            .enemies = std.AutoHashMap(Entity, void).init(allocator),
+            .enemies = std.AutoHashMap(Entity, EnemyState).init(allocator),
             .coins = std.AutoHashMap(Entity, void).init(allocator),
             .platforms = std.AutoHashMap(Entity, void).init(allocator),
             .backgrounds = std.AutoHashMap(Entity, void).init(allocator),
