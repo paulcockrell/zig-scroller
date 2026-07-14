@@ -5,8 +5,8 @@ const Scene = @import("../game.zig").Scene;
 const AudioTag = @import("../../engine/assets/audio_tags.zig").AudioTag;
 
 const JUMP_FORCE: f32 = -200.0;
-const COIN_SCORE: i32 = 1;
-const ENEMY_STOMP: i32 = 10;
+const COIN_SCORE: i32 = 10;
+const ENEMY_STOMP: i32 = 2;
 
 pub fn system(world: *World) void {
     var it = world.ecs.players.iterator();
