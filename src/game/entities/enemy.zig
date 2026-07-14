@@ -6,6 +6,11 @@ const WIDTH: f32 = 80.0;
 const HEIGHT: f32 = 48.0;
 pub const MAX_HEALTH: i32 = 1;
 
+pub const AnimationState = enum {
+    idle, // only used in main menu scene
+    running,
+};
+
 pub const running_clip = ecs.AnimationClip{
     .row = 0,
     .frame_count = 4,
@@ -14,10 +19,12 @@ pub const running_clip = ecs.AnimationClip{
     .frame_height = HEIGHT,
 };
 
-pub const dead_clip = ecs.AnimationClip{
+pub const idle_clip = ecs.AnimationClip{
     .row = 1,
     .frame_count = 4,
     .frame_duration = 0.1,
+    .frame_width = WIDTH,
+    .frame_height = HEIGHT,
 };
 
 pub fn spawn(world: *World) !void {
@@ -36,7 +43,7 @@ pub fn spawn(world: *World) !void {
     try world.ecs.animations.put(
         ent,
         .{
-            .clip = &running_clip,
+            .clip = &idle_clip,
             .frame_idx = 0,
             .timer = 0.0,
         },

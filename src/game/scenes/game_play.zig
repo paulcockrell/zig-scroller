@@ -13,6 +13,7 @@ const entity_wrap = @import("../systems/entity_wrap.zig");
 const entity_reset = @import("../systems/entity_reset.zig");
 const scenery_wrap = @import("../systems/scenery_wrap.zig");
 const sound_intent = @import("../systems/sound_intent.zig");
+const enemy_animation = @import("../systems/enemy_animation.zig");
 const player_animation = @import("../systems/player_animation.zig");
 const player = @import("../entities/player.zig");
 const enemy = @import("../entities/enemy.zig");
@@ -56,6 +57,7 @@ pub fn update(world: *World, delta: f32) void {
     entity_wrap.system(world);
     scenery_wrap.system(world);
     difficulty.system(world);
+    enemy_animation.system(world);
     player_animation.system(world);
     sound_intent.system(world);
 }
